@@ -8,7 +8,7 @@ const GUESTS = {
   olumide: 'Zamani',
   chisom: 'The Writer',
   kayode: 'The Traveler',
-  zeph: 'Zeph',
+  gbeke: 'Zeph',
   michael: 'The Wizard',
   Desmond: 'Star boy',
 };
