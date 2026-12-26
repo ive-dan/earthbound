@@ -147,7 +147,7 @@ $('box').onclick=async()=>{if(finish)return finish();if(busy)return;beep(600);
  busy=true;$('lid').style.display='block';beep(520,.1);beep(780,.2,.12);await wait(500);invite()};
 
 // Invite card: [centre y, label, text, size]
-const card=[[148,'To: ',guest],[212,'','You are cordially invited to join me'],[238,'','as i celebrate the development of'],[264,'','frontal lobe'],[328,'Venue: ','Golden Gate, Ikoyi'],[392,'Date: ','30/12/2026'],[456,'Time: ','5PM(no african time please)'],[520,'Dress Code: ','Something you have'],[546,'','always wanted to wear but never'],[572,'','had the opportunity to'],[643,'RSVP  Below','',32]];
+const card=[[148,'To: ',guest],[212,'','You are cordially invited to join me'],[238,'','as i celebrate the development of'],[264,'','my frontal lobe'],[328,'Venue: ','Golden Gate, Ikoyi'],[392,'Date: ','30/12/2026'],[456,'Time: ','5PM(no african time please)'],[520,'Dress Code: ','Something you have'],[546,'','always wanted to wear but never'],[572,'','had the opportunity to'],[643,'RSVP  Below','',32]];
 const rows=card.map(([y,l,t,s=20])=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=l;d.append(b,t);d.style.cssText=`top:${y-13}px;font-size:${s}px`;$('card').append(d);return d});
 function invite(){show('world',false);show('invite');music('menu');play('invite')}
 
