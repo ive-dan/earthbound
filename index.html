@@ -1,0 +1,156 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><script>if(location.hostname.endsWith("github.io")&&/\/[^/]+\/[^/]+\/$/.test(location.pathname))history.replaceState(null,"",location.pathname.slice(0,-1))</script><title>Earthbound</title>
+<meta name="claude:search" content="A pixel art interactive party invitation for phones. Tap through a retro game dialogue, open a chest and RSVP.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=block" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;font-family:'Jersey 10',sans-serif;font-synthesis:none;-webkit-text-size-adjust:100%}
+body{background:#000;overflow:hidden;height:100vh;font-family:'Jersey 10',monospace;color:#fff}
+#st{position:absolute;left:50%;top:50%;width:402px;height:874px;overflow:hidden;background:linear-gradient(#010211 30%,#05102d 85%)}
+#st div,#st img,#st button,#st svg{position:absolute}
+.scr{inset:0;opacity:0;visibility:hidden;transition:opacity .5s steps(4),visibility .5s}.scr.on{opacity:1;visibility:visible}
+.c{width:100%;text-align:center;white-space:pre}
+.cur i::before{content:'_';visibility:visible;animation:bl .5s steps(1) infinite alternate}@keyframes bl{50%{opacity:0}}
+.cl{animation:fl 2s steps(8) infinite alternate}@keyframes fl{to{translate:0 -10px;scale:1.07}}
+.btn{border:1px solid #fff;border-radius:99px;color:#fff;font:20px 'Jersey 10',monospace;cursor:pointer;background:linear-gradient(#5a95ff 12%,#2472ff 12%);transition:scale .125s steps(1);white-space:nowrap}
+.btn:hover,.btn:active{scale:1.08}
+.a{width:96px;height:96px;image-rendering:pixelated;background-size:384px 384px;transition:left .125s steps(1),top .125s steps(1)}
+#box{left:24px;top:742px;width:354px;height:100px;border-radius:24px;border:1px solid #fff;background:#124df0;cursor:pointer;display:none}
+#say{left:16px;right:16px;top:12px;line-height:1;font-size:24px}
+#say i{visibility:hidden;font-style:normal}
+#more{right:17px;bottom:13px;font-size:16px;animation:bob .3s steps(2) infinite alternate}@keyframes bob{to{translate:0 -4px}}
+#card div{left:48px;width:330px;font-size:20px;line-height:26px;white-space:pre}
+#card b{font-weight:400;color:#bb9ea0}
+#no{transition:left .5s steps(4),top .5s steps(4),scale .125s steps(1);background:linear-gradient(#bb9c9c 12%,#a66a6a 12%)}
+#pan{left:235.5px;top:70px;width:142.5px;height:93.5px;background:url(assets/volume_panel.png) 0/100% 100%;display:none;z-index:9}
+#pan span{position:absolute;right:33.5px;font-size:18px;line-height:18px}
+#pan button{left:98px;width:44px;height:10px;background:none;border:0;cursor:pointer}
+.star{background:url(assets/stars.png) 0 0/402px 874px;animation:tw steps(4) infinite alternate}@keyframes tw{from{scale:1.4}to{opacity:.15;scale:.5}}
+#an.appear{animation:fx 1s steps(1)}@keyframes fx{0%,25%,50%{filter:brightness(0) invert(1) drop-shadow(0 0 10px #fff)}12.5%,37.5%,62.5%{filter:drop-shadow(0 0 14px #cfe0ff)}75%{filter:drop-shadow(0 0 6px #fff)}100%{filter:none}}
+#glow{left:125px;top:415px;width:150px;height:150px;background:radial-gradient(#fff,#9db8ff99 35%,#0000 70%);opacity:0}#glow.appear{animation:burst 1s steps(8)}@keyframes burst{0%{opacity:1;scale:.3}100%{opacity:0;scale:1.5}}
+</style></head><body><main id="st">
+<div class="scr on" id="s1"><div class="c" style="top:514px;font-size:36px"><span id="t1" class="cur"></span></div><div class="c" id="tap1" style="top:580px;font-size:16px;display:none;animation:bob .3s steps(2) infinite alternate">Tap to continue <img src="assets/tap_to_continue_triangle.png" style="position:static!important" alt=""></div></div>
+<div class="scr" id="sky"><div id="stars"></div><img src="assets/Moon_fix.png" style="left:88px;top:2px;width:283px" alt=""></div>
+<div class="scr" id="start">
+<img class="cl" src="assets/cloud_right.png" style="left:229px;top:153px;width:142px" alt="">
+<img class="cl" src="assets/cloud_left.png" style="left:0;top:361px;width:137px;animation-delay:-1s" alt="">
+<div class="c" id="w1" style="top:516px;font-size:24px"></div><div class="c" id="w2" style="top:548px;font-size:32px"></div>
+<button class="btn" id="go" style="left:87px;top:651px;width:227px;height:52px;font-size:36px;box-shadow:5px 6px #0004;display:none">START</button>
+<div class="c" style="top:766px;font-size:16px;color:#a66a6a">TURN SOUND ON</div></div>
+<div class="scr" id="world">
+<div style="left:-81px;top:254px;width:600px;height:419px"><img src="assets/room.png" width="600" alt="Room">
+<svg id="lid" viewBox="0 0 1343 938" width="600" style="left:0;top:0;display:none" stroke="#3d1f2b" stroke-width="6"><path d="M632 317L705 295L763 318L688 340Z" fill="#2a1520"/><path d="M705 295L763 318L778 248L720 226Z" fill="#8c5f50"/></svg></div>
+<div class="a" id="pl" style="background-image:url(assets/Player.png)"></div>
+<div id="glow"></div><div class="a" id="an" style="background-image:url(assets/narrator.png);display:none"></div>
+<div style="left:0;top:672px;width:402px;height:202px;border-top:1px solid #16213f;background:#05102d"></div>
+<div id="box" role="button" tabindex="0"><div id="say"></div><div id="more">Tap to continue <img src="assets/tap_to_continue_triangle.png" style="position:static!important" alt=""></div></div></div>
+<div class="scr" id="invite"><div id="card" style="inset:0"><img src="assets/invite_cards.png" style="left:24px;top:110px;width:354px" alt=""></div>
+<button class="btn" id="yes" style="left:72px;top:739px;width:109px;height:48px">I’m coming</button>
+<button class="btn" id="no" style="left:214px;top:739px;width:116px;height:48px">Not coming</button></div>
+<button class="btn" id="spk" aria-label="Volume" style="left:340px;top:24px;width:38px;height:38px;border:0;background:url(assets/Volume_control_button.png) 0/100%;display:none;z-index:9"></button>
+<div id="pan"></div></main>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fit=()=>$('st').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/402,innerHeight/874)})`;onresize=fit;fit();
+
+for(const [x,y,w,h] of [[348,232,2,2],[359,427,2,2],[241,343,5,5],[150,149,5,5],[220,196,2,2],[146,63,5,5],[56,350,2,2],[272,277,5,5],[222,797,1,1],[67,100,2,2],[143,129,2,2],[201,291,2,2],[124,595,3,3],[307,280,2,2],[204,321,2,2],[324,659,3,3],[47,458,2,2],[266,38,2,2],[198,824,1,1],[56,24,5,5],[22,142,2,2],[188,483,4,4],[105,158,2,2],[254,657,1,1],[144,624,2,2],[246,413,2,2],[22,713,1,1],[345,854,1,1],[219,56,2,2],[155,224,2,2],[355,542,3,3],[60,609,2,2],[78,424,2,2],[119,680,1,1],[19,473,2,2],[208,113,5,5],[303,246,2,2],[206,374,5,5],[239,67,2,2],[296,513,1,1],[217,419,2,2],[101,118,2,2],[236,727,1,1],[142,42,2,2],[83,503,2,2],[110,176,2,2],[118,25,2,2],[136,651,1,1],[12,791,1,1],[154,86,2,2],[248,773,1,1],[142,436,1,1],[306,341,2,2],[193,59,2,2],[306,574,2,2],[29,324,2,2],[347,638,1,1],[115,777,1,1],[373,313,2,2],[228,515,2,2],[219,637,1,1],[69,575,1,1],[44,844,1,1],[371,827,1,1]]){const e=document.createElement('div');e.className='star';e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-position:${-x}px ${-y}px;animation-duration:${1+Math.random()*2}s;animation-delay:${-Math.random()*6}s`;$('stars').append(e)}
+
+// Name comes from the URL: site.com/The%20boss (or #The%20boss)
+let raw=location.hash.slice(1)||location.pathname.split('/').filter(Boolean).pop()||'';
+try{raw=decodeURIComponent(raw)}catch{}
+const guest=!raw||/\.|^index$|^earthbound$|^[0-9a-f-]{20,}$/i.test(raw)?'The Architect':raw.replace(/_/g,' ').replace(/(^|\s)\S/g,c=>c.toUpperCase()).slice(0,24);
+
+// Audio
+const vol={Master:100,SFX:100,BG:100},au={},gain={},BG=['menu','world'];
+let ctx,unlocked=false,track='';
+const probe=new Audio();probe.volume=.5;const ios=probe.volume!==.5;
+for(const n of ['menu','world','invite','start','teleport','jump','yes','no']){au[n]=new Audio(`assets/${n}.mp3`);au[n].loop=BG.includes(n)}
+const level=n=>vol.Master*vol[BG.includes(n)?'BG':'SFX']/1e4*(n=='world'?.25:n=='menu'?.6:1);
+function setVol(){for(const n in au){if(gain[n])gain[n].gain.value=level(n);else au[n].volume=level(n)}}
+function play(n){const a=au[n];a.on=1;a.muted=false;a.currentTime=0;a.play().catch(()=>{})}
+function music(n){BG.forEach(k=>{au[k].pause();au[k].on=0});track=n;play(n)}
+function unlock(){
+ if(unlocked)return;unlocked=true;
+ try{navigator.audioSession.type='playback'}catch{}
+ ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+ for(const n in au){const a=au[n];if(ios){gain[n]=ctx.createGain();ctx.createMediaElementSource(a).connect(gain[n]).connect(ctx.destination)}
+  if(n==track){play(n);continue}
+  a.muted=true;a.play().then(()=>{if(!a.on){a.pause();a.currentTime=0}a.muted=false}).catch(()=>a.muted=false)}
+ setVol()}
+addEventListener('click',unlock,true);addEventListener('touchend',unlock,true);
+function beep(f=440,d=.04,at=0){if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+at;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08*vol.Master*vol.SFX/1e4+1e-4,t);g.gain.exponentialRampToValueAtTime(1e-4,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d)}
+document.addEventListener('pointerover',e=>{const b=e.target.closest('.btn');if(b&&!b.contains(e.relatedTarget))beep(900,.05)});
+setVol();
+
+// Volume panel
+Object.keys(vol).forEach((k,row)=>{const y=[27,46.5,66][row],t=document.createElement('span');t.textContent='100%';t.style.top=y-9+'px';$('pan').append(t);
+ [10,-10].forEach((d,i)=>{const b=document.createElement('button');b.ariaLabel=k+(i?' down':' up');b.style.top=y-10+i*10+'px';b.onclick=()=>{vol[k]=Math.max(0,Math.min(100,vol[k]+d));t.textContent=vol[k]+'%';setVol();beep(700)};$('pan').append(b)})});
+$('spk').onclick=()=>{beep(700);$('pan').style.display=$('pan').style.display=='block'?'none':'block'};
+
+// Typing at 4 frames a second, n letters per frame
+let timer,finish;
+function type(el,text,n){clearInterval(timer);let i=0;el.classList.add('cur');
+ return new Promise(res=>{const draw=()=>{el.textContent=text.slice(0,i);const r=document.createElement('i');r.textContent=text.slice(i);r.style.visibility='hidden';el.append(r)};
+  finish=()=>{clearInterval(timer);i=text.length;draw();el.classList.remove('cur');finish=null;res()};
+  timer=setInterval(()=>{i+=n;for(let k=0;k<Math.min(n,3);k++)beep(330+Math.random()*60,.035,k*.04);if(i>=text.length)finish();else draw()},125)})}
+const show=(id,on=true)=>$(id).classList.toggle('on',on);
+
+async function intro(){
+ await type($('t1'),'Turn sound on',1);$('t1').classList.add('cur');$('tap1').style.display='block';
+ await new Promise(res=>addEventListener('click',res,{once:true}));
+ show('s1',false);show('sky');show('start');$('spk').style.display='block';await wait(250);music('menu');
+ await type($('w1'),'Welcome back',2);await type($('w2'),guest,2);$('go').style.display='block'}
+
+// Actors: x,y are the feet. rows: 0 down, 1 left, 2 up, 3 right
+const pos={};
+function put(id,x,y,row,frame=0){pos[id]=[x,y];Object.assign($(id).style,{left:x-48+'px',top:y-90+'px',backgroundPosition:`${-96*frame}px ${-96*row}px`})}
+put('pl',290,518,0);
+$('go').onclick=async()=>{$('go').onclick=null;play('start');music('world');show('start',false);show('world');
+ await wait(750);$('an').style.display='block';$('an').classList.add('appear');$('glow').classList.add('appear');put('an',200,530,3);play('teleport');
+ await wait(500);play('jump');put('pl',308,492,1);await wait(125);put('pl',320,518,1);
+ await wait(500);$('box').style.display='block';line()};
+
+const lines=['Hey there '+guest,'You are prolly wondering wtf this is','Well lets start with I think you are really cool','[cringes]','Anyways, i have something for you'];
+let at=0,busy=false;
+async function line(){const t=lines[at];$('more').style.display='none';
+ await type($('say'),t,3);
+ if(at==4){busy=true;await walk();busy=false}
+ $('more').style.display='block'}
+async function walk(){const a={...pos},to={pl:[258,482],an:[212,494]};
+ for(let s=1;s<=8;s++){for(const id in to)put(id,a[id][0]+(to[id][0]-a[id][0])*s/8,a[id][1]+(to[id][1]-a[id][1])*s/8,s<8?1:2,s%4);await wait(125)}
+ put('pl',...to.pl,2);put('an',...to.an,3)}
+$('box').onclick=async()=>{if(finish)return finish();if(busy)return;beep(600);
+ if(at<4){at++;return line()}
+ busy=true;$('lid').style.display='block';beep(520,.1);beep(780,.2,.12);await wait(500);invite()};
+
+// Invite card: [centre y, label, text, size]
+const card=[[148,'To: ',guest],[212,'','You are cordially invited to join me'],[238,'','as i celebrate the development of'],[264,'','frontal lobe'],[328,'Venue: ','Golden Gate, Ikoyi'],[392,'Date: ','30/12/2026'],[456,'Time: ','5PM(no african time please)'],[520,'Dress Code: ','Something you have'],[546,'','always wanted to wear but never'],[572,'','had the opportunity to'],[643,'RSVP  Below','',32]];
+const rows=card.map(([y,l,t,s=20])=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=l;d.append(b,t);d.style.cssText=`top:${y-13}px;font-size:${s}px`;$('card').append(d);return d});
+function invite(){show('world',false);show('invite');music('menu');play('invite')}
+
+const sent={};
+function send(answer){if(!RSVP_LINK||sent[answer])return;sent[answer]=1;
+ const u=new URL(RSVP_LINK),data=new URLSearchParams();
+ for(const [k,v] of u.searchParams)if(k.startsWith('entry.'))data.set(k,v=='GUEST'?guest:v=='ANSWER'?answer:v);
+ fetch(u.origin+u.pathname.replace('viewform','formResponse'),{method:'POST',mode:'no-cors',body:data}).catch(()=>sent[answer]=0)}
+
+let coming=false;
+function accept(){coming=true;play('yes');send('Coming');card[10]=[643,'cant wait to see you there','',28];
+ rows[10].firstChild.textContent=card[10][1];rows[10].style.fontSize='28px';
+ $('yes').textContent='Download';$('yes').style.left='146px';$('no').style.display='none'}
+$('yes').onclick=()=>{if(!coming)return accept();beep(700);send('Coming');save()};
+
+const noText=['wrong answer','are you sure tho','Not very cash money of you','Yes'],spots=[[262,812],[20,36],[20,816],[220,64]];
+let n=0;
+$('no').onclick=()=>{if(n==4)return accept();play('no');send('Not coming');const b=$('no');b.textContent=noText[n];
+ Object.assign(b.style,{left:spots[n][0]+'px',top:spots[n][1]+'px',width:'auto',height:'34px',padding:'0 14px',fontSize:'16px'});n++};
+
+async function save(){await document.fonts.load('40px "Jersey 10"');
+ const c=document.createElement('canvas'),g=c.getContext('2d'),img=$('card').firstElementChild;c.width=708;c.height=1154;g.drawImage(img,0,0,708,1154);g.textBaseline='middle';
+ for(const [y,l,t,s=20] of card){g.font=`${s*2}px "Jersey 10"`;const yy=(y-110)*2;g.fillStyle='#bb9ea0';g.fillText(l,48,yy);g.fillStyle='#fff';g.fillText(t,48+g.measureText(l).width,yy)}
+ c.toBlob(async blob=>{const file=new File([blob],'invite.png',{type:'image/png'});
+  if(navigator.canShare?.({files:[file]})){try{return await navigator.share({files:[file]})}catch(e){if(e.name=='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove()})}
+intro();
+</script>
+</body></html>
