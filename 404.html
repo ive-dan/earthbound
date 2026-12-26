@@ -97,7 +97,19 @@ function type(el,text,n){clearInterval(timer);let i=0;el.classList.add('cur');
   timer=setInterval(()=>{i+=n;for(let k=0;k<Math.min(n,3);k++)beep(330+Math.random()*60,.035,k*.04);if(i>=text.length)finish();else draw()},125)})}
 const show=(id,on=true)=>$(id).classList.toggle('on',on);
 
+async function preload(){
+ const imgs=['Moon_fix','Player','narrator','Volume_control_button','volume_panel','cloud_left','cloud_right','invite_cards','room','stars','tap_to_continue_triangle'];
+ let done=0,ready=false;const total=imgs.length+Object.keys(au).length+1;
+ const tick=p=>p.catch(()=>{}).then(()=>{done++;if(!ready)$('t1').textContent=`Loading ${Math.round(done/total*100)}%`});
+ $('t1').textContent='Loading 0%';
+ await Promise.race([Promise.all([
+  ...imgs.map(n=>{const i=new Image();i.src=`assets/${n}.png`;return tick(i.decode())}),
+  ...Object.keys(au).map(n=>tick(fetch(`assets/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(au[n].paused)au[n].src=URL.createObjectURL(b)}))),
+  tick(document.fonts.load('24px "Jersey 10"'))]),wait(45000)]);
+ ready=true}
+
 async function intro(){
+ await preload();
  await type($('t1'),'Turn sound on',1);$('t1').classList.add('cur');$('tap1').style.display='block';
  await new Promise(res=>addEventListener('click',res,{once:true}));
  show('s1',false);show('sky');show('start');$('spk').style.display='block';await wait(250);music('menu');
