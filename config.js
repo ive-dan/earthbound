@@ -10,5 +10,5 @@ const GUESTS = {
   kayode: 'The Traveler',
   gbeke: 'Zeph',
   michael: 'The Wizard',
-  Desmond: 'Star boy',
+  desmond: 'Star boy',
 };
