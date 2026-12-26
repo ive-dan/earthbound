@@ -7,7 +7,7 @@ const GUESTS = {
   olaolu: 'The Head girl',
   olumide: 'Zamani',
   chisom: 'The Writer',
-  kayode: 'The Traveler',
+  kayode: 'The Traveller',
   gbeke: 'Zeph',
   michael: 'The Wizard',
   desmond: 'Star boy',
