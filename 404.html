@@ -62,25 +62,32 @@ const key=raw.toLowerCase(),listed=GUESTS[key];
 const guest=listed||(!raw||/\.|^index$|^earthbound$|^[0-9a-f-]{20,}$/i.test(raw)?'The Architect':raw.replace(/_/g,' ').replace(/(^|\s)\S/g,c=>c.toUpperCase()).slice(0,24));
 const real=key.charAt(0).toUpperCase()+key.slice(1),who=listed&&real!=listed?`${real} (${listed})`:guest;
 
-// Audio
-const vol={Master:100,SFX:100,BG:100},au={},gain={},BG=['menu','world'];
-let ctx,unlocked=false,track='';
+// Audio: music streams from <audio>; short sounds are decoded once and played from memory
+const vol={Master:100,SFX:100,BG:100},au={},buf={},live={},gain={},BG=['menu','world'],SFX=['invite','start','teleport','jump','yes','no'];
+let unlocked=false,loaded=false,track='';
+try{navigator.audioSession.type='playback'}catch{}
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
 const probe=new Audio();probe.volume=.5;const ios=probe.volume!==.5;
-for(const n of ['menu','world','invite','start','teleport','jump','yes','no']){au[n]=new Audio(`assets/${n}.mp3`);au[n].loop=BG.includes(n)}
+for(const n of BG){au[n]=new Audio(`assets/${n}.mp3`);au[n].loop=true}
+for(const n of SFX){gain[n]=ctx.createGain();gain[n].connect(ctx.destination)}
 const level=n=>vol.Master*vol[BG.includes(n)?'BG':'SFX']/1e4*(n=='world'?.25:n=='menu'?.6:1);
-function setVol(){for(const n in au){if(gain[n])gain[n].gain.value=level(n);else au[n].volume=level(n)}}
-function play(n){const a=au[n];a.on=1;a.muted=false;a.currentTime=0;a.play().catch(()=>{})}
+function setVol(){for(const n of [...BG,...SFX]){if(gain[n])gain[n].gain.value=level(n);else au[n].volume=level(n)}}
+function play(n){
+ if(au[n]){const a=au[n];a.on=1;a.muted=false;a.currentTime=0;a.play().catch(()=>{});return}
+ if(!unlocked||!buf[n])return;
+ try{live[n]?.stop()}catch{}
+ const s=live[n]=ctx.createBufferSource();s.buffer=buf[n];s.connect(gain[n]);s.start()}
 function music(n){BG.forEach(k=>{au[k].pause();au[k].on=0});track=n;play(n)}
 function unlock(){
- if(unlocked)return;unlocked=true;
- try{navigator.audioSession.type='playback'}catch{}
- ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
- for(const n in au){const a=au[n];if(ios){gain[n]=ctx.createGain();ctx.createMediaElementSource(a).connect(gain[n]).connect(ctx.destination)}
+ if(ctx.state!='running')ctx.resume();
+ if(unlocked||!loaded)return;unlocked=true;
+ const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start();
+ for(const n of BG){const a=au[n];if(ios){gain[n]=ctx.createGain();ctx.createMediaElementSource(a).connect(gain[n]).connect(ctx.destination)}
   if(n==track){play(n);continue}
   a.muted=true;a.play().then(()=>{if(!a.on){a.pause();a.currentTime=0}a.muted=false}).catch(()=>a.muted=false)}
  setVol()}
 addEventListener('click',unlock,true);addEventListener('touchend',unlock,true);
-function beep(f=440,d=.04,at=0){if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+at;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08*vol.Master*vol.SFX/1e4+1e-4,t);g.gain.exponentialRampToValueAtTime(1e-4,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d)}
+function beep(f=440,d=.04,at=0){if(!unlocked)return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+at;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08*vol.Master*vol.SFX/1e4+1e-4,t);g.gain.exponentialRampToValueAtTime(1e-4,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d)}
 document.addEventListener('pointerover',e=>{const b=e.target.closest('.btn');if(b&&!b.contains(e.relatedTarget))beep(900,.05)});
 setVol();
 
@@ -99,20 +106,22 @@ const show=(id,on=true)=>$(id).classList.toggle('on',on);
 
 async function preload(){
  const imgs=['Moon_fix','Player','narrator','Volume_control_button','volume_panel','cloud_left','cloud_right','invite_cards','room','stars','tap_to_continue_triangle'];
- let done=0,ready=false;const total=imgs.length+Object.keys(au).length+1;
- const tick=p=>p.catch(()=>{}).then(()=>{done++;if(!ready)$('t1').textContent=`Loading ${Math.round(done/total*100)}%`});
+ let done=0;const total=imgs.length+BG.length+SFX.length+1;
+ const get=n=>fetch(`assets/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r});
+ const tick=p=>p.catch(()=>{}).then(()=>{done++;if(!loaded)$('t1').textContent=`Loading ${Math.round(done/total*100)}%`});
  $('t1').textContent='Loading 0%';
  await Promise.race([Promise.all([
   ...imgs.map(n=>{const i=new Image();i.src=`assets/${n}.png`;return tick(i.decode())}),
-  ...Object.keys(au).map(n=>tick(fetch(`assets/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(au[n].paused)au[n].src=URL.createObjectURL(b)}))),
+  ...BG.map(n=>tick(get(n).then(r=>r.blob()).then(b=>{if(au[n].paused)au[n].src=URL.createObjectURL(b)}))),
+  ...SFX.map(n=>tick(get(n).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,fail)=>ctx.decodeAudioData(b,ok,fail))).then(d=>{buf[n]=d}))),
   tick(document.fonts.load('24px "Jersey 10"'))]),wait(45000)]);
- ready=true}
+ loaded=true}
 
 async function intro(){
  await preload();
  await type($('t1'),'Turn sound on',1);$('t1').classList.add('cur');$('tap1').style.display='block';
  await new Promise(res=>addEventListener('click',res,{once:true}));
- show('s1',false);show('sky');show('start');$('spk').style.display='block';await wait(250);music('menu');
+ show('s1',false);show('sky');show('start');$('spk').style.display='block';music('menu');await wait(250);
  await type($('w1'),'Welcome back',2);await type($('w2'),guest,2);$('go').style.display='block'}
 
 // Actors: x,y are the feet. rows: 0 down, 1 left, 2 up, 3 right
