@@ -11,5 +11,4 @@ const GUESTS = {
   zeph: 'Zeph',
   michael: 'The Wizard',
   Desmond: 'Star boy',
-  
 };
