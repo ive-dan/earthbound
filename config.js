@@ -1,2 +1,12 @@
 // Paste your Google Form pre-filled link between the quotes (sample answers: GUEST and ANSWER)
-const RSVP_LINK = '';
+const RSVP_LINK = 'https://docs.google.com/forms/d/e/1FAIpQLSdB9JNVUm_3Bo4PmbXJ_ORO488eD1i6guY9CkyhoPa6cdSmZw/viewform?usp=dialog';
+
+// link ending : name shown on the invite
+const GUESTS = {
+  odaro: 'The Architect',
+  olaolu: 'The Head girl',
+  olumide: 'Zamani',
+  chisom: 'The Writer',
+  kayode: 'BBL baddie',
+  zeph: 'Zeph',
+};

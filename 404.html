@@ -58,7 +58,9 @@ for(const [x,y,w,h] of [[348,232,2,2],[359,427,2,2],[241,343,5,5],[150,149,5,5],
 // Name comes from the URL: site.com/The%20boss (or #The%20boss)
 let raw=location.hash.slice(1)||location.pathname.split('/').filter(Boolean).pop()||'';
 try{raw=decodeURIComponent(raw)}catch{}
-const guest=!raw||/\.|^index$|^earthbound$|^[0-9a-f-]{20,}$/i.test(raw)?'The Architect':raw.replace(/_/g,' ').replace(/(^|\s)\S/g,c=>c.toUpperCase()).slice(0,24);
+const key=raw.toLowerCase(),listed=GUESTS[key];
+const guest=listed||(!raw||/\.|^index$|^earthbound$|^[0-9a-f-]{20,}$/i.test(raw)?'The Architect':raw.replace(/_/g,' ').replace(/(^|\s)\S/g,c=>c.toUpperCase()).slice(0,24));
+const real=key.charAt(0).toUpperCase()+key.slice(1),who=listed&&real!=listed?`${real} (${listed})`:guest;
 
 // Audio
 const vol={Master:100,SFX:100,BG:100},au={},gain={},BG=['menu','world'];
@@ -131,18 +133,18 @@ function invite(){show('world',false);show('invite');music('menu');play('invite'
 const sent={};
 function send(answer){if(!RSVP_LINK||sent[answer])return;sent[answer]=1;
  const u=new URL(RSVP_LINK),data=new URLSearchParams();
- for(const [k,v] of u.searchParams)if(k.startsWith('entry.'))data.set(k,v=='GUEST'?guest:v=='ANSWER'?answer:v);
+ for(const [k,v] of u.searchParams)if(k.startsWith('entry.'))data.set(k,v=='GUEST'?who:v=='ANSWER'?answer:v);
  fetch(u.origin+u.pathname.replace('viewform','formResponse'),{method:'POST',mode:'no-cors',body:data}).catch(()=>sent[answer]=0)}
 
 let coming=false;
-function accept(){coming=true;play('yes');send('Coming');card[10]=[643,'cant wait to see you there','',28];
+function accept(){coming=true;play('yes');send('Yes');card[10]=[643,'cant wait to see you there','',28];
  rows[10].firstChild.textContent=card[10][1];rows[10].style.fontSize='28px';
  $('yes').textContent='Download';$('yes').style.left='146px';$('no').style.display='none'}
-$('yes').onclick=()=>{if(!coming)return accept();beep(700);send('Coming');save()};
+$('yes').onclick=()=>{if(!coming)return accept();beep(700);send('Yes');save()};
 
 const noText=['wrong answer','are you sure tho','Not very cash money of you','Yes'],spots=[[262,812],[20,36],[20,816],[220,64]];
 let n=0;
-$('no').onclick=()=>{if(n==4)return accept();play('no');send('Not coming');const b=$('no');b.textContent=noText[n];
+$('no').onclick=()=>{if(n==4)return accept();play('no');const b=$('no');b.textContent=noText[n];
  Object.assign(b.style,{left:spots[n][0]+'px',top:spots[n][1]+'px',width:'auto',height:'34px',padding:'0 14px',fontSize:'16px'});n++};
 
 async function save(){await document.fonts.load('40px "Jersey 10"');
